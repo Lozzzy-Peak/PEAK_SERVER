@@ -1,0 +1,5 @@
+rootProject.name = 'peak'
+
+include 'common-redis'
+include 'queue-service'
+include 'core-service'
