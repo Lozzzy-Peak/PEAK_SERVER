@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     container_name: peak-mysql
     ports:
       - "3306:3306"
@@ -22,7 +22,7 @@ services:
     command: redis-server --appendonly no
 
   kafka:
-    image: apache/kafka:latest
+    image: apache/kafka:3.9.0
     container_name: peak-kafka
     ports:
       - "9092:9092"
