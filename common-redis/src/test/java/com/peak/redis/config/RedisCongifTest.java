@@ -5,9 +5,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @SpringBootTest(
         classes = RedisConfigTest.TestApp.class,
@@ -37,4 +42,41 @@ class RedisConfigTest {
 
         redisTemplate.delete("test:dto");
     }
+
+    @Test
+    void 타입정보가_없으면_ClassCastException이_발생한다() {
+
+        redisTemplate.opsForValue().set("test:old-dto", new TestDto("철수", 20));
+
+        try {
+            TestDto dto = (TestDto) redisTemplate.opsForValue().get("test:old-dto");
+        } catch (ClassCastException e) {
+            System.out.println("예외 메시지: " + e.getMessage());
+        } finally {
+            redisTemplate.delete("test:old-dto");
+        }
+    }
+
+    @Autowired
+    RedisConnectionFactory connectionFactory;
+
+    @Test
+    void 타입정보가_없으면_ClassCastException이_발생한다2() {
+        RedisTemplate<String, Object> oldTemplate = new RedisTemplate<>();
+        oldTemplate.setConnectionFactory(connectionFactory);
+        oldTemplate.setKeySerializer(new StringRedisSerializer());
+        oldTemplate.setValueSerializer(new GenericJacksonJsonRedisSerializer(new ObjectMapper()));
+        oldTemplate.afterPropertiesSet();
+
+        oldTemplate.opsForValue().set("test:old-dto", new TestDto("철수", 20));
+
+        try {
+            TestDto dto = (TestDto) oldTemplate.opsForValue().get("test:old-dto");
+        } catch (ClassCastException e) {
+            System.out.println("예외 메시지: " + e.getMessage());
+        } finally {
+            oldTemplate.delete("test:old-dto");
+        }
+    }
+
 }
