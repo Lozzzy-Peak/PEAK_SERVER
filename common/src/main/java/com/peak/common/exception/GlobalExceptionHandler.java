@@ -4,12 +4,15 @@ import com.peak.common.response.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @Slf4j
 @RestControllerAdvice
@@ -52,6 +55,15 @@ public class GlobalExceptionHandler {
     protected ResponseEntity<ErrorResponse> handleGeneralException(Exception e) {
         log.error("Unhandled exception occurred", e);
         return toResponse(ErrorMessage.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class
+    })
+    protected ResponseEntity<ErrorResponse> handleBadRequest(Exception e) {
+        return toResponse(ErrorMessage.INVALID_PARAMETER);
     }
 
     private ResponseEntity<ErrorResponse> toResponse(ErrorMessage errorMessage) {

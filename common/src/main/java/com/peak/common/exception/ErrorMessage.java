@@ -21,6 +21,9 @@ public enum ErrorMessage {
     // 405 Method Not Allowed
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "허용되지 않은 HTTP 메서드입니다."),
 
+    // 409 Conflict
+    SEAT_ALREADY_LOCKED(HttpStatus.CONFLICT, "선택하신 좌석 중 이미 다른 사용자가 선점 중인 좌석이 포함되어 있습니다."),
+
     // 500 Internal Server Error
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다.");
 
